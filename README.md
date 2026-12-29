@@ -8,6 +8,14 @@
 
 ---
 
+## Executive Impact & Contribution Highlights
+
+- **Benchmarked** 6 quantitative demand-forecasting models on 24 months of verified official Maruti Suzuki sales (`Apr 2024 – Mar 2026`; `2.23M → 2.42M` units, `+8.43% YoY`), identifying Exponential Smoothing ($lpha = 0.55$) as the lowest-error model (**5.78% MAPE**).
+- **Formulated & Solved** a 3-month Aggregate Production Simplex Linear Program (`Z* = ₹4,422.72 Cr`) with exact shadow prices (`₹17,000` Month-3 bottleneck vs. `₹12,000` M1/M2) and an Economic Order Quantity model (**EOQ = 12,674 units**) to balance capacity and inventory holding costs.
+- **Delivered** a zero-dependency Python engine, an interactive **Streamlit Ops Analytics App**, and a client-ready walkthrough notebook ([maruti_demand_forecasting_or.ipynb](notebooks/maruti_demand_forecasting_or.ipynb)).
+
+---
+
 ## 1. Overview & Business Problem
 
 Automotive manufacturers operate on tight plant utilization margins: **over-producing** ties up working capital and yard space (`₹5,000/unit/month` holding cost), while **under-producing** during festive or Q4 surges causes missed vehicle sales (`₹65,000/unit` contribution margin) or expensive overtime shifts (`₹12,000/unit` premium).
