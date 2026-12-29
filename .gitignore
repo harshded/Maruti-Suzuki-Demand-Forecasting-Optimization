@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Excel & Office temporary lock files
+~$*.xlsx
+~$*.docx
+~$*.pptx
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Never commit private raw dumps or credentials
+*.pem
+*.key
+.env
