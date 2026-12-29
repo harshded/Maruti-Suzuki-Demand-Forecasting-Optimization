@@ -1,6 +1,6 @@
 # Maruti Suzuki Demand Forecasting, Production Optimization (LP) & EOQ Analytics
 
-[![Streamlit App](https://img.shields.io/badge/Streamlit_App-Live_Dashboard_(Placeholder_URL)-FF4B4B?logo=streamlit&logoColor=white)](https://maruti-suzuki-demand-forecasting-optimization.streamlit.app/)
+[![Streamlit App](https://img.shields.io/badge/Streamlit_App-Live_Dashboard_-FF4B4B?logo=streamlit&logoColor=white)](https://maruti-suzuki-demand-forecasting-optimization.streamlit.app/)
 
 > **Live Interactive App (Streamlit Community Cloud):** [`https://maruti-suzuki-demand-forecasting-optimization.streamlit.app/`](https://maruti-suzuki-demand-forecasting-optimization.streamlit.app/) 
 
