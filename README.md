@@ -1,8 +1,8 @@
 # Maruti Suzuki Demand Forecasting, Production Optimization (LP) & EOQ Analytics
 
-[![Streamlit App](https://img.shields.io/badge/Streamlit_App-Live_Dashboard_(Placeholder_URL)-FF4B4B?logo=streamlit&logoColor=white)](https://harshded-maruti-suzuki-ops.streamlit.app)
+[![Streamlit App](https://img.shields.io/badge/Streamlit_App-Live_Dashboard_(Placeholder_URL)-FF4B4B?logo=streamlit&logoColor=white)](https://maruti-suzuki-demand-forecasting-optimization.streamlit.app/)
 
-> **Live Interactive App (Streamlit Community Cloud):** [`https://harshded-maruti-suzuki-ops.streamlit.app`](https://harshded-maruti-suzuki-ops.streamlit.app) *(placeholder URL until deployed on `harshded`'s Streamlit Community Cloud)*
+> **Live Interactive App (Streamlit Community Cloud):** [`https://maruti-suzuki-demand-forecasting-optimization.streamlit.app/`](https://maruti-suzuki-demand-forecasting-optimization.streamlit.app/) 
 
 > **End-to-End Operations Analytics & Supply Chain Optimization Case Study** — Benchmarking 6 time-series forecasting models on **24 months of verified public Maruti Suzuki vehicle sales (FY2024–25 & FY2025–26)**, feeding forecasts into a **multi-period Aggregate Production & Inventory Linear Program (LP)** with exact **Shadow Price sensitivity analysis**, paired with **EOQ batch sizing** and a companion **Operations Research (OR) solver suite**.
 
