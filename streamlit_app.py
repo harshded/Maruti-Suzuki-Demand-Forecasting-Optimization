@@ -186,28 +186,50 @@ k1.metric(
     value=f"{base['fy25_total']:,}",
     delta="12 months (Apr 24 – Mar 25)",
     delta_color="off",
+    help="Verified official Maruti Suzuki wholesale dispatches across FY2024–25.",
 )
 k2.metric(
     label="FY25–26 Total Sales",
     value=f"{base['fy26_total']:,}",
     delta=f"+{base['yoy_pct']:.2f}% YoY",
+    help="Verified official Maruti Suzuki wholesale dispatches across FY2025–26 (+8.43% year-over-year growth).",
 )
 k3.metric(
     label="Best Forecasting Model",
     value=f"ESM (α = {opt_alpha:.2f})",
     delta=f"{esm_opt_m['MAPE_pct']:.2f}% MAPE",
+    help="Lowest average percentage forecast error across all 6 benchmarked time-series models.",
 )
 k4.metric(
     label="Base LP Optimal Contribution",
     value=f"₹{base_lp['objective_inr_crore']:,.2f} Cr",
     delta="Q1 FY26–27 | 0 stockouts",
+    help="Maximum 3-month net profit achieved by balancing regular production, overtime, and Month-2 pre-build inventory.",
 )
 k5.metric(
     label="Base EOQ Batch Size",
     value=f"{round(base_eoq['eoq_units']):,} units",
     delta=f"{base_eoq['orders_per_year']:.1f} orders/yr | ₹6.34 Cr/yr",
     delta_color="off",
+    help="Economic Order Quantity minimizing combined annual setup/ordering and inventory holding costs.",
 )
+
+with st.expander("Quick Guide: How to Use This App & Key Concepts Explained", expanded=False):
+    st.markdown(
+        """
+        **How to explore this operations simulator:**
+        - **Tab 1 (Forecasting Lab):** Move the `α` slider to see how Exponential Smoothing reacts to recent sales trends compared to 5 other models.
+        - **Tab 2 (Production LP):** Stress-test plant capacity, overtime limits, holding costs, or a `±15%` demand shock to see the optimal 3-month production plan and bottleneck shadow prices.
+        - **Tab 3 (EOQ Calculator):** Adjust ordering cost, holding cost, and annual demand to find the lowest-cost replenishment batch size.
+        - **Tab 4 (Companion OR Suite):** Explore exact solutions for Transportation, Profit Allocation, and 5-City Traveling Salesman (TSP) models.
+
+        **Key concepts in plain English:**
+        - **MAPE (%):** Average forecast error as a percentage of actual sales—lower is more accurate.
+        - **Linear Programming (LP):** Finds the highest-profit production schedule while respecting capacity and storage limits.
+        - **Shadow Price (₹/unit):** Extra profit earned if you expand a tight bottleneck (like Month-3 plant capacity) by one additional unit.
+        - **EOQ:** The replenishment batch size where annual ordering cost and holding cost balance at minimum total spend.
+        """
+    )
 
 st.divider()
 
@@ -226,6 +248,9 @@ tab1, tab2, tab3, tab4 = st.tabs(
 # ===========================================================================
 with tab1:
     st.subheader("Interactive Exponential Smoothing (ESM) & 6-Model Benchmark")
+    st.caption(
+        "What this view shows: Compares 6 time-series models on 24 months of Maruti Suzuki sales so planners can pick the lowest-error forecast (lowest MAPE %)."
+    )
     st.write(
         "Tune the smoothing constant **α** for Single Exponential Smoothing (`forecast_esm`) "
         "and compare live error metrics and Apr 2026 forecasts against all benchmark models."
@@ -259,30 +284,35 @@ with tab1:
         f"{esm_user_next:,.0f}",
         delta=f"{esm_user_next - esm_opt_next:+,.0f} vs optimal α=0.55",
         delta_color="off",
+        help="Projected April 2026 wholesale volume using your chosen Exponential Smoothing α weight.",
     )
     m2.metric(
         "MAPE (%)",
         f"{esm_user_m['MAPE_pct']:.2f}%",
         delta=f"{esm_user_m['MAPE_pct'] - esm_opt_m['MAPE_pct']:+.2f}% vs 5.78%",
         delta_color="inverse",
+        help="Mean Absolute Percentage Error—average forecast miss as a % of actual sales (lower is better).",
     )
     m3.metric(
         "MAD (Units)",
         f"{esm_user_m['MAD']:,.0f}",
         delta=f"{esm_user_m['MAD'] - esm_opt_m['MAD']:+,.0f} vs optimal",
         delta_color="inverse",
+        help="Mean Absolute Deviation—average absolute monthly forecast error measured in vehicle units.",
     )
     m4.metric(
         "RMSE (Units)",
         f"{esm_user_m['RMSE']:,.0f}",
         delta=f"{esm_user_m['RMSE'] - esm_opt_m['RMSE']:+,.0f} vs optimal",
         delta_color="inverse",
+        help="Root Mean Squared Error—penalizes large single-month misses more heavily than MAD.",
     )
     m5.metric(
         "MFE (Bias, Units)",
         f"{esm_user_m['MFE']:+,.0f}",
         delta="Mean Forecast Error (Actual - Fcst)",
         delta_color="off",
+        help="Average signed forecast error; near zero means unbiased, positive means under-forecasting, negative means over-forecasting.",
     )
 
     sma_fit, sma_next, sma_m = base["sma"]
@@ -457,6 +487,9 @@ with tab1:
 # ===========================================================================
 with tab2:
     st.subheader("Multi-Period Aggregate Production & Inventory LP (Q1 FY2026–27)")
+    st.caption(
+        "What this view shows: Solves the optimal 3-month mix of regular shifts, overtime, and pre-built inventory, and prices every capacity bottleneck via dual shadow prices."
+    )
     st.write(
         "Exact Big-M Simplex LP maximizing 3-month net contribution: "
         "`Max Σ (65,000·S_t − 12,000·O_t − 5,000·I_t)` subject to `S_t ≤ D_t`, "
@@ -527,24 +560,28 @@ with tab2:
             "3-Month Net Contribution",
             f"₹{lp_res['objective_inr_crore']:,.2f} Cr",
             delta=f"{lp_res['objective_inr_crore'] - base_lp['objective_inr_crore']:+,.2f} Cr vs base",
+            help="Total 3-month gross margin minus overtime premiums and inventory holding costs maximized by the LP solver.",
         )
         lp_k2.metric(
             "Total Units Sold",
             f"{tot_sold:,.0f}",
             delta=f"{(tot_sold / tot_demand * 100):.1f}% of {tot_demand:,.0f} demand",
             delta_color="off",
+            help="Total Q1 vehicles fulfilled from regular production, overtime, and pre-built inventory.",
         )
         lp_k3.metric(
             "Total Overtime",
             f"{tot_ot:,.0f}",
             delta=f"{(tot_ot / max_ot_total * 100):.1f}% of {max_ot_total:,} cap" if max_ot_total > 0 else "0% (OT disabled)",
             delta_color="off",
+            help="Vehicles produced during overtime shifts; LP prefers cheaper pre-building before using overtime.",
         )
         lp_k4.metric(
             "Total Unmet Demand",
             f"{tot_unmet:,.0f}",
             delta="0 stockouts" if tot_unmet < 0.5 else "Lost margin ₹65,000/unit",
             delta_color="normal" if tot_unmet < 0.5 else "inverse",
+            help="Forecasted demand that could not be met under the active plant capacity constraints.",
         )
 
         df_sched = pd.DataFrame(
@@ -681,6 +718,9 @@ with tab2:
 # ===========================================================================
 with tab3:
     st.subheader("Economic Order Quantity (EOQ) & Relevant Cost Trade-Off")
+    st.caption(
+        "What this view shows: Finds the exact batch size (Q*) where annual ordering costs and warehouse holding costs meet at the lowest total annual cost."
+    )
     st.write(
         "Closed-form batch sizing `Q* = √(2·D·S / H)` balancing annual setup/ordering costs "
         "`(D/Q)·S` against annual holding costs `(Q/2)·H`."
@@ -721,10 +761,30 @@ with tab3:
     trc_cr = trc_inr / 1e7
 
     ek1, ek2, ek3, ek4 = st.columns(4)
-    ek1.metric("Q* (EOQ Units)", f"{q_star:,.0f} units", delta=f"Exact: {q_star:,.2f}", delta_color="off")
-    ek2.metric("Orders / Year", f"{eoq_res['orders_per_year']:,.1f}")
-    ek3.metric("Cycle Time (Days)", f"{eoq_res['days_between_orders']:.2f} days")
-    ek4.metric("Min Total Relevant Cost", f"₹{trc_cr:,.2f} Cr", delta=f"₹{trc_inr:,.0f} / yr", delta_color="off")
+    ek1.metric(
+        "Q* (EOQ Units)",
+        f"{q_star:,.0f} units",
+        delta=f"Exact: {q_star:,.2f}",
+        delta_color="off",
+        help="Optimal order batch size that balances annual ordering cost against inventory holding cost.",
+    )
+    ek2.metric(
+        "Orders / Year",
+        f"{eoq_res['orders_per_year']:,.1f}",
+        help="Number of replenishment orders placed annually (Annual Demand ÷ Q*).",
+    )
+    ek3.metric(
+        "Cycle Time (Days)",
+        f"{eoq_res['days_between_orders']:.2f} days",
+        help="Average calendar days between consecutive replenishment orders (365 ÷ Orders/Year).",
+    )
+    ek4.metric(
+        "Min Total Relevant Cost",
+        f"₹{trc_cr:,.2f} Cr",
+        delta=f"₹{trc_inr:,.0f} / yr",
+        delta_color="off",
+        help="Minimum combined annual ordering + holding cost achieved at the optimal order quantity Q*.",
+    )
 
     # Build smooth cost curve around Q* (0.35x to 2.25x)
     multipliers = [0.35 + i * (1.90 / 60) for i in range(61)]
@@ -811,6 +871,9 @@ with tab3:
 # ===========================================================================
 with tab4:
     st.subheader("Companion Operations Research (OR) Reference Suite")
+    st.caption(
+        "What this view shows: Interactive Python solvers reproducing 4 classic Operations Research models—Transportation, Max-Profit Allocation, 5-City TSP routing, and Classical EOQ."
+    )
     st.write(
         "Interactive solvers from `scripts/or_models_reference.py` reproducing the Excel Solver OR models: "
         "Transportation (Min Cost), Max-Profit Allocation, 5-City Exact TSP, and Classical EOQ Reference."
@@ -881,9 +944,21 @@ with tab4:
             st.error(f"Could not solve transportation LP: {exc}")
         else:
             tk1, tk2, tk3 = st.columns(3)
-            tk1.metric("Minimum Total Cost", f"{t_res['total_value']:,.2f}")
-            tk2.metric("Total Supply / Demand", f"{sum(sup_vec):,.1f} / {sum(dem_vec):,.1f}")
-            tk3.metric("Balance Status", t_res["dummy_added"] or "Balanced (Exact)")
+            tk1.metric(
+                "Minimum Total Cost",
+                f"{t_res['total_value']:,.2f}",
+                help="Lowest possible total shipping cost satisfying all plant capacities and destination demands.",
+            )
+            tk2.metric(
+                "Total Supply / Demand",
+                f"{sum(sup_vec):,.1f} / {sum(dem_vec):,.1f}",
+                help="Aggregate plant supply compared against total destination demand across the network.",
+            )
+            tk3.metric(
+                "Balance Status",
+                t_res["dummy_added"] or "Balanced (Exact)",
+                help="Shows whether total supply equals total demand or if a dummy row/column was added to balance the LP.",
+            )
 
             alloc = t_res["allocation"]
             row_names = ["P1", "P2", "P3"] + (["Dummy Supply"] if len(alloc) > 3 else [])
@@ -944,9 +1019,21 @@ with tab4:
             st.error(f"Could not solve Max-Profit LP: {exc}")
         else:
             pk1, pk2, pk3 = st.columns(3)
-            pk1.metric("Maximum Total Profit", f"{p_res['total_value']:,.2f}")
-            pk2.metric("Total Allocated Units", f"{min(sum(ps_vec), sum(pd_vec)):,.1f}")
-            pk3.metric("Balance Status", p_res["dummy_added"] or "Balanced (700 units)")
+            pk1.metric(
+                "Maximum Total Profit",
+                f"{p_res['total_value']:,.2f}",
+                help="Highest achievable total contribution by routing plant supply to the most profitable markets.",
+            )
+            pk2.metric(
+                "Total Allocated Units",
+                f"{min(sum(ps_vec), sum(pd_vec)):,.1f}",
+                help="Total units shipped across all plant-to-market lanes in the optimal solution.",
+            )
+            pk3.metric(
+                "Balance Status",
+                p_res["dummy_added"] or "Balanced (700 units)",
+                help="Indicates whether plant supply and market demand match exactly or required a balancing dummy lane.",
+            )
 
             p_alloc = p_res["allocation"]
             p_rows = ["Plant 1", "Plant 2", "Plant 3"] + (["Dummy Supply"] if len(p_alloc) > 3 else [])
@@ -1010,8 +1097,16 @@ with tab4:
             rotated_tour = cycle_nodes[idx_start:] + cycle_nodes[:idx_start] + [start_city]
 
             tk1, tk2 = st.columns(2)
-            tk1.metric("Optimal Tour Distance", f"{tsp_res['optimal_distance']:,.1f}")
-            tk2.metric("Optimal Directed Tour", " → ".join(map(str, rotated_tour)))
+            tk1.metric(
+                "Optimal Tour Distance",
+                f"{tsp_res['optimal_distance']:,.1f}",
+                help="Shortest closed loop visiting every city exactly once and returning to the starting city.",
+            )
+            tk2.metric(
+                "Optimal Directed Tour",
+                " → ".join(map(str, rotated_tour)),
+                help="Exact sequence of cities yielding the minimum total travel distance (supports asymmetric leg distances).",
+            )
 
             # Build circular pentagon coordinates for Cities 1..5
             coords = {}
@@ -1091,7 +1186,23 @@ with tab4:
 
         ref_eoq = compute_eoq(annual_demand=float(d_ref), ordering_cost=float(s_ref), holding_cost_per_unit_yr=float(h_ref))
         rk1, rk2, rk3, rk4 = st.columns(4)
-        rk1.metric("Classical EOQ (Q*)", f"{ref_eoq['eoq_units']:,.1f} units")
-        rk2.metric("Orders / Year", f"{ref_eoq['orders_per_year']:,.2f}")
-        rk3.metric("Cycle Time", f"{ref_eoq['days_between_orders']:,.2f} days")
-        rk4.metric("Total Relevant Cost", f"{ref_eoq['total_relevant_cost_inr']:,.2f}")
+        rk1.metric(
+            "Classical EOQ (Q*)",
+            f"{ref_eoq['eoq_units']:,.1f} units",
+            help="Optimal order quantity minimizing total annual ordering plus holding cost.",
+        )
+        rk2.metric(
+            "Orders / Year",
+            f"{ref_eoq['orders_per_year']:,.2f}",
+            help="Expected number of replenishment orders placed per year.",
+        )
+        rk3.metric(
+            "Cycle Time",
+            f"{ref_eoq['days_between_orders']:,.2f} days",
+            help="Average days between consecutive replenishment orders.",
+        )
+        rk4.metric(
+            "Total Relevant Cost",
+            f"{ref_eoq['total_relevant_cost_inr']:,.2f}",
+            help="Combined annual ordering and holding cost at Q*.",
+        )
